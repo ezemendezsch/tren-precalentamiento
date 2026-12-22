@@ -2,7 +2,7 @@
 
 Sistema de monitoreo, pronóstico y optimización de limpiezas para el tren de precalentamiento de una unidad de destilación atmosférica, con un informe semanal automático redactado por IA.
 
-**[Ver el dashboard](https://TU-APP.streamlit.app)** · Planta simulada: los datos salen de un modelo físico, no de una refinería real.
+https://tren-precalentamiento.streamlit.app/ · Planta simulada: los datos salen de un modelo físico, no de una refinería real.
 
 ![Dashboard](docs/dashboard.png)
 
