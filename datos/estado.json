@@ -1,0 +1,84 @@
+{
+  "fecha": "2026-12-22",
+  "dias_de_historia": 356,
+  "semana": {
+    "desde": "2026-12-16",
+    "hasta": "2026-12-22",
+    "CIT_medio": 256.2444105028954,
+    "CIT_limpio_medio": 262.994112675695,
+    "perdida_CIT": 6.749702172799589,
+    "gas_extra_t": 21.789736799211735,
+    "gas_extra_USD": 5120.5881478147585,
+    "CO2_extra_t": 59.92177619783227
+  },
+  "anio": {
+    "anio": 2026,
+    "gas_extra_USD": 426921.1995198041,
+    "CO2_extra_t": 4995.8863773594085,
+    "limpiezas": 3
+  },
+  "equipos": {
+    "E-101": {
+      "Rf": 1.105356044531961e-05,
+      "vel_dia": -2.9024599211810853e-08,
+      "en_servicio": true
+    },
+    "E-102": {
+      "Rf": 3.2467536822616036e-05,
+      "vel_dia": 9.451902345570334e-09,
+      "en_servicio": true
+    },
+    "E-103": {
+      "Rf": 3.552187983711267e-06,
+      "vel_dia": -1.0351735940891241e-08,
+      "en_servicio": true
+    },
+    "E-104": {
+      "Rf": 0.00025292411877473865,
+      "vel_dia": 3.069697102407306e-06,
+      "en_servicio": true,
+      "umbral": 0.0007,
+      "porcentaje_umbral": 36.13201696781981,
+      "proxima_limpieza": "2027-06-09",
+      "dias_hasta_limpieza": 169,
+      "fuera_de_rango_modelo": false,
+      "situacion": "normal"
+    },
+    "E-105": {
+      "Rf": 0.0004091961486301462,
+      "vel_dia": 4.643290057028391e-06,
+      "en_servicio": true,
+      "umbral": 0.0012,
+      "porcentaje_umbral": 34.09967905251219,
+      "proxima_limpieza": "2027-06-30",
+      "dias_hasta_limpieza": 190,
+      "fuera_de_rango_modelo": false,
+      "situacion": "normal"
+    },
+    "E-106": {
+      "Rf": 0.000663720354492799,
+      "vel_dia": 9.600015370376519e-06,
+      "en_servicio": true,
+      "umbral": 0.0024,
+      "porcentaje_umbral": 27.655014770533295,
+      "proxima_limpieza": "2027-08-01",
+      "dias_hasta_limpieza": 222,
+      "fuera_de_rango_modelo": false,
+      "situacion": "normal"
+    }
+  },
+  "limpieza_en_curso": null,
+  "proxima_limpieza": {
+    "equipo": "E-104",
+    "inicio": "2027-06-09"
+  },
+  "supuestos": {
+    "precio_gas_USD_GJ": 5.0,
+    "dias_limpieza": 7,
+    "dias_aviso": 30
+  },
+  "informe": {
+    "origen": "plantilla",
+    "archivo": "informes/2026-12-22.md"
+  }
+}
