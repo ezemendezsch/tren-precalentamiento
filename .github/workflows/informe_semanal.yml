@@ -1,0 +1,36 @@
+name: Informe semanal
+
+on:
+  schedule:
+    - cron: "43 10 * * 1"     # lunes 07:43 hora argentina, 10:43 UTC
+  workflow_dispatch:          # botón para correrlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write             # para guardar el informe en el repositorio
+
+jobs:
+  informe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Calcular estado y redactar informe
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python automatizacion/informe_semanal.py
+
+      - name: Guardar informe y datos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add informes datos
+          git commit -m "Informe semanal $(date +%F)" || echo "Sin cambios"
+          git push
