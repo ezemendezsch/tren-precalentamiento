@@ -86,4 +86,4 @@ Desarrollé el proyecto con asistencia de IA para escribir el código. Las decis
 
 ---
 
-Ezequiel · Ingeniero Químico · [LinkedIn](https://www.linkedin.com/in/TU-PERFIL)
+Ezequiel · Estudiante de Ingenieria Química ·(https://www.linkedin.com/in/ezequiel-schvarztein-mendez-b291503b3/)
