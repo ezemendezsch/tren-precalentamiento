@@ -1,68 +1,68 @@
 {
-  "fecha": "2026-12-22",
-  "dias_de_historia": 356,
+  "fecha": "2026-12-23",
+  "dias_de_historia": 357,
   "semana": {
-    "desde": "2026-12-16",
-    "hasta": "2026-12-22",
-    "CIT_medio": 256.2444105028954,
-    "CIT_limpio_medio": 262.994112675695,
-    "perdida_CIT": 6.749702172799589,
-    "gas_extra_t": 21.789736799211735,
-    "gas_extra_USD": 5120.5881478147585,
-    "CO2_extra_t": 59.92177619783227
+    "desde": "2026-12-17",
+    "hasta": "2026-12-23",
+    "CIT_medio": 256.786630128547,
+    "CIT_limpio_medio": 263.77130882094724,
+    "perdida_CIT": 6.984678692400296,
+    "gas_extra_t": 24.06643837111372,
+    "gas_extra_USD": 5655.613017211725,
+    "CO2_extra_t": 66.18270552056272
   },
   "anio": {
     "anio": 2026,
-    "gas_extra_USD": 426921.1995198041,
-    "CO2_extra_t": 4995.8863773594085,
+    "gas_extra_USD": 427961.61241927,
+    "CO2_extra_t": 5008.061421927627,
     "limpiezas": 3
   },
   "equipos": {
     "E-101": {
-      "Rf": 1.105356044531961e-05,
-      "vel_dia": -2.9024599211810853e-08,
+      "Rf": 1.1032147808921593e-05,
+      "vel_dia": -2.8929448898765102e-08,
       "en_servicio": true
     },
     "E-102": {
-      "Rf": 3.2467536822616036e-05,
-      "vel_dia": 9.451902345570334e-09,
+      "Rf": 3.200577662066754e-05,
+      "vel_dia": 4.637254713975899e-09,
       "en_servicio": true
     },
     "E-103": {
-      "Rf": 3.552187983711267e-06,
-      "vel_dia": -1.0351735940891241e-08,
+      "Rf": 3.229804390078976e-06,
+      "vel_dia": -1.5070749446189745e-08,
       "en_servicio": true
     },
     "E-104": {
-      "Rf": 0.00025292411877473865,
-      "vel_dia": 3.069697102407306e-06,
+      "Rf": 0.0002560871306540704,
+      "vel_dia": 3.0713899666837993e-06,
       "en_servicio": true,
       "umbral": 0.0007,
-      "porcentaje_umbral": 36.13201696781981,
-      "proxima_limpieza": "2027-06-09",
-      "dias_hasta_limpieza": 169,
+      "porcentaje_umbral": 36.58387580772435,
+      "proxima_limpieza": "2027-06-08",
+      "dias_hasta_limpieza": 167,
       "fuera_de_rango_modelo": false,
       "situacion": "normal"
     },
     "E-105": {
-      "Rf": 0.0004091961486301462,
-      "vel_dia": 4.643290057028391e-06,
+      "Rf": 0.0004162186656300129,
+      "vel_dia": 4.6927076939952364e-06,
       "en_servicio": true,
       "umbral": 0.0012,
-      "porcentaje_umbral": 34.09967905251219,
-      "proxima_limpieza": "2027-06-30",
-      "dias_hasta_limpieza": 190,
+      "porcentaje_umbral": 34.68488880250108,
+      "proxima_limpieza": "2027-06-29",
+      "dias_hasta_limpieza": 188,
       "fuera_de_rango_modelo": false,
       "situacion": "normal"
     },
     "E-106": {
-      "Rf": 0.000663720354492799,
-      "vel_dia": 9.600015370376519e-06,
+      "Rf": 0.0006741834496414611,
+      "vel_dia": 9.621822128866592e-06,
       "en_servicio": true,
       "umbral": 0.0024,
-      "porcentaje_umbral": 27.655014770533295,
+      "porcentaje_umbral": 28.09097706839421,
       "proxima_limpieza": "2027-08-01",
-      "dias_hasta_limpieza": 222,
+      "dias_hasta_limpieza": 221,
       "fuera_de_rango_modelo": false,
       "situacion": "normal"
     }
@@ -70,7 +70,7 @@
   "limpieza_en_curso": null,
   "proxima_limpieza": {
     "equipo": "E-104",
-    "inicio": "2027-06-09"
+    "inicio": "2027-06-08"
   },
   "supuestos": {
     "precio_gas_USD_GJ": 5.0,
@@ -79,6 +79,6 @@
   },
   "informe": {
     "origen": "plantilla",
-    "archivo": "informes/2026-12-22.md"
+    "archivo": "informes/2026-12-23.md"
   }
 }
