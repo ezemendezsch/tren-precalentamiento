@@ -78,6 +78,9 @@ Dos workflows de n8n trabajan sobre los datos que publica la automatización sem
 
 ![Asistente por Telegram](docs/n8n_asistente_telegram.png)
 
+Ejecución real de la alerta con los datos de la planta: semana normal, así que va por la rama sin IA y manda el resumen.
+
+![Ejecución real de la alerta semanal](docs/n8n.png)
 
 ## Limitaciones
 - Planta simulada con un solo tipo de crudo, sin cambios de alimentación, paradas ni fallas de instrumentos.
