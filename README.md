@@ -72,8 +72,14 @@ streamlit run app.py
 
 Para que el informe lo redacte la IA, hace falta una clave de la API de Claude en la variable de entorno `ANTHROPIC_API_KEY`. Cada informe cuesta menos de un centavo de dólar.
 
-## Limitaciones
+## Alertas y asistente con n8n
 
+Dos workflows de n8n trabajan sobre los datos que publica la automatización semanal: una alerta por mail que solo usa IA cuando hay algo que avisar, y un bot de Telegram con un agente de IA que responde preguntas sobre la planta usando los datos reales como herramientas. El detalle y la guía de instalación están en [n8n/README.md](n8n/README.md).
+
+![Asistente por Telegram](docs/n8n_asistente_telegram.png)
+
+
+## Limitaciones
 - Planta simulada con un solo tipo de crudo, sin cambios de alimentación, paradas ni fallas de instrumentos.
 - Los parámetros de ensuciamiento están calibrados con valores típicos de bibliografía, no ajustados a datos de planta.
 - La política es por umbrales. Un optimizador de fechas, por ejemplo con programación entera mixta, podría además aprovechar la época del año.
