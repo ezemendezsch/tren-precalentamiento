@@ -1,0 +1,280 @@
+{
+  "name": "Tren · Alerta semanal por mail",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "56868534-b1d0-4a24-bd5b-c341e5525d99",
+      "name": "Lunes 9:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/ezemendezsch/tren-precalentamiento/main/datos/estado.json",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "e4eec4df-8e8f-449e-81bd-24fcde3278e4",
+      "name": "Leer estado de la planta",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Nodo \"Preparar datos\": arma los valores ya formateados y decide si hay alerta ----\nlet e = $input.first().json;\nif (typeof e.data === 'string') e = JSON.parse(e.data);   // por si GitHub lo devuelve como texto\n\nconst NOMBRES = { normal: 'Normal', programar_limpieza: 'Programar limpieza',\n                  umbral_superado: 'Umbral superado', en_limpieza: 'En limpieza' };\nconst MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto',\n               'septiembre','octubre','noviembre','diciembre'];\nconst num = (x, d = 0) => {\n  const [ent, dec] = Math.abs(Number(x)).toFixed(d).split('.');\n  const miles = ent.replace(/\\B(?=(\\d{3})+(?!\\d))/g, '.');\n  return (Number(x) < 0 ? '-' : '') + miles + (dec ? ',' + dec : '');\n};\nconst fechaLarga = iso => { const [a, m, d] = iso.slice(0, 10).split('-').map(Number);\n                            return `${d} de ${MESES[m - 1]} de ${a}`; };\n\nconst s = e.semana, anio = e.anio;\nconst intercambiadores = {};\nconst alertas = [], enLimpieza = [];\nfor (const [eq, q] of Object.entries(e.equipos)) {\n  if (!('umbral' in q)) continue;\n  intercambiadores[eq] = {\n    situacion: NOMBRES[q.situacion],\n    ensuciamiento: `${num(q.Rf * 1e3, 2)} × 10⁻³ m²K/W`,\n    porcentaje_del_umbral: `${num(q.porcentaje_umbral)} %`,\n    proxima_limpieza_prevista: q.proxima_limpieza ? fechaLarga(q.proxima_limpieza) : 'no prevista en los próximos 12 meses',\n    dias_hasta_la_proxima_limpieza: q.dias_hasta_limpieza != null ? num(q.dias_hasta_limpieza) : 'más de 365',\n  };\n  if (q.situacion === 'programar_limpieza' || q.situacion === 'umbral_superado') alertas.push(eq);\n  if (q.situacion === 'en_limpieza') { enLimpieza.push(eq); intercambiadores[eq].dias_para_volver_a_servicio = num(q.dias_para_volver); }\n}\n\n// ¿Los datos están al día? La automatización de GitHub corre los lunes.\nconst diasDesdeDatos = Math.floor((Date.now() - new Date(e.fecha + 'T12:00:00-03:00')) / 86400000);\nconst desactualizado = diasDesdeDatos > 8;\n\nconst valores = {\n  fecha_de_los_datos: fechaLarga(e.fecha),\n  semana: `del ${fechaLarga(s.desde)} al ${fechaLarga(s.hasta)}`,\n  temperatura_media_entrada_horno: `${num(s.CIT_medio, 1)} °C`,\n  perdida_de_temperatura_por_ensuciamiento: `${num(s.perdida_CIT, 1)} °C`,\n  gas_extra_semana: `${num(s.gas_extra_t, 1)} t`,\n  costo_gas_extra_semana: `${num(s.gas_extra_USD)} USD`,\n  CO2_extra_semana: `${num(s.CO2_extra_t, 1)} t`,\n  costo_gas_extra_en_el_anio: `${num(anio.gas_extra_USD)} USD en ${anio.anio}`,\n  intercambiadores,\n  equipos_que_necesitan_limpieza: alertas.join(', ') || 'ninguno',\n  equipo_en_limpieza_ahora: enLimpieza.join(', ') || 'ninguno',\n};\nif (desactualizado) valores.dias_sin_datos_nuevos = num(diasDesdeDatos);\n\n// Asunto del mail\nlet asunto;\nif (desactualizado) asunto = `Alerta: los datos de la planta no se actualizan desde el ${fechaLarga(e.fecha)}`;\nelse if (alertas.length) asunto = `Alerta: programar limpieza de ${alertas.join(' y ')}`;\nelse if (enLimpieza.length) asunto = `Tren de precalentamiento: ${enLimpieza[0]} en limpieza`;\nelse asunto = 'Tren de precalentamiento: semana normal';\n\n// Texto de plantilla, sin IA: se usa en semanas normales y como respaldo\nconst v = valores, L = [];\nL.push(`Estado del tren de precalentamiento, semana ${v.semana}.`, '');\nif (desactualizado) L.push(`Los datos no se actualizan hace ${v.dias_sin_datos_nuevos} días. Revisar la automatización semanal en GitHub Actions.`, '');\nfor (const [eq, q] of Object.entries(intercambiadores))\n  L.push(`- ${eq}: ${q.situacion}. Ensuciamiento ${q.ensuciamiento}, ${q.porcentaje_del_umbral} del umbral. Próxima limpieza: ${q.proxima_limpieza_prevista}.`);\nL.push('', `Pérdidas de la semana: ${v.perdida_de_temperatura_por_ensuciamiento} menos en la entrada al horno, ${v.gas_extra_semana} de gas extra, ${v.costo_gas_extra_semana}.`);\nL.push(`Acumulado: ${v.costo_gas_extra_en_el_anio}.`);\nif (alertas.length) L.push('', `Acción: coordinar la limpieza de ${alertas.join(' y ')}.`);\n\n// Números que la IA puede usar: los que aparecen en los valores, más conteos chicos y nombres de equipos\nconst PATRON = /\\d+(?:[.,]\\d+)*/g;\nconst permitidos = new Set(JSON.stringify(valores).match(PATRON));\nfor (const n of [...permitidos]) permitidos.add(n.replace(/^0+(?=\\d)/, ''));\nfor (let i = 0; i <= 10; i++) permitidos.add(String(i));\n['101', '102', '103', '104', '105', '106'].forEach(n => permitidos.add(n));\n\nreturn [{ json: { hay_alerta: desactualizado || alertas.length > 0, asunto, valores,\n                  valores_json: JSON.stringify(valores, null, 2),\n                  texto_plantilla: L.join('\\n'), permitidos: [...permitidos] } }];\n"
+      },
+      "id": "f49cd471-dd60-4e99-8eba-6e75812c3997",
+      "name": "Preparar datos",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "80398333-5045-44cd-a573-663f4a56ee3f",
+              "leftValue": "={{ $json.hay_alerta }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ac88a5ad-bf1f-4600-a8ba-0ae49e8b3c67",
+      "name": "¿Hay alerta?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Datos de la planta:\n{{ $json.valores_json }}",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "SystemMessagePromptTemplate",
+              "message": "Sos ingeniero de procesos en una refinería. Escribís el mail de alerta del tren de precalentamiento de crudo para el jefe de planta.\n\nReglas:\n- Usá solo los datos del JSON. No agregues causas, datos ni recomendaciones técnicas que no estén ahí.\n- Copiá cada número exactamente como aparece, con sus unidades. No redondees ni hagas cuentas.\n- Castellano claro y profesional, oraciones cortas, texto plano sin Markdown ni paréntesis.\n- Estructura: una primera línea con el motivo de la alerta; después el estado de cada intercambiador en una línea; después las pérdidas de la semana; al final, la acción pedida.\n- Si \"dias_sin_datos_nuevos\" existe, la alerta principal es que los datos no se actualizan: pedí revisar la automatización semanal en GitHub Actions.\n- Si algún equipo necesita limpieza, pedí coordinarla con la fecha prevista.\n- Máximo 150 palabras."
+            }
+          ]
+        }
+      },
+      "id": "5cd5be79-913c-4474-b21d-f336a2dcb79c",
+      "name": "Redactar alerta con IA",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        900,
+        180
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3-flash-preview",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "b94c2d21-d122-4003-accc-e4192547fce1",
+      "name": "Gemini",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        900,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ---- Nodo \"Verificar números\": cada número del texto de la IA tiene que estar en los datos ----\nconst prep = $('Preparar datos').first().json;\nconst texto = String($input.first().json.text || '').trim();\nconst limpio = texto.replace(/10⁻³|10⁻⁶|CO₂|m²/g, '');\nconst permitidos = new Set(prep.permitidos);\nconst noVerificados = [...new Set(limpio.match(/\\d+(?:[.,]\\d+)*/g) || [])].filter(n => !permitidos.has(n));\n\nconst ok = texto.length > 0 && noVerificados.length === 0;\nconst cuerpo = ok ? texto : prep.texto_plantilla;\nconst redaccion = ok ? 'IA, Gemini'\n  : texto.length === 0 ? 'plantilla, porque la IA no respondió'\n  : `plantilla, porque la IA usó números que no están en los datos: ${noVerificados.join(', ')}`;\n\nreturn [{ json: { asunto: prep.asunto, redaccion, numeros_no_verificados: noVerificados,\n                  cuerpo: `${cuerpo}\\n\\n---\\nRedacción: ${redaccion}. Planta simulada.\\nDashboard: https://tren-precalentamiento.streamlit.app` } }];\n"
+      },
+      "id": "2698420f-9149-4303-b423-0db9ce8ac332",
+      "name": "Verificar números",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "TU_MAIL@gmail.com",
+        "toEmail": "TU_MAIL@gmail.com",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.cuerpo }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "9399c182-ac0e-479c-8138-57688517616c",
+      "name": "Enviar alerta",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1400,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "email",
+        "operation": "send",
+        "fromEmail": "TU_MAIL@gmail.com",
+        "toEmail": "TU_MAIL@gmail.com",
+        "subject": "={{ $json.asunto }}",
+        "emailFormat": "text",
+        "text": "={{ $json.texto_plantilla }}\n\n---\nSemana normal: resumen armado sin IA. Planta simulada.\nDashboard: https://tren-precalentamiento.streamlit.app",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "21af52db-5b84-4adf-bdb2-489b8da540df",
+      "name": "Enviar resumen semanal",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        900,
+        620
+      ]
+    }
+  ],
+  "connections": {
+    "Lunes 9:00": {
+      "main": [
+        [
+          {
+            "node": "Leer estado de la planta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Leer estado de la planta": {
+      "main": [
+        [
+          {
+            "node": "Preparar datos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar datos": {
+      "main": [
+        [
+          {
+            "node": "¿Hay alerta?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "¿Hay alerta?": {
+      "main": [
+        [
+          {
+            "node": "Redactar alerta con IA",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar resumen semanal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Redactar alerta con IA",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redactar alerta con IA": {
+      "main": [
+        [
+          {
+            "node": "Verificar números",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificar números": {
+      "main": [
+        [
+          {
+            "node": "Enviar alerta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "pinData": {}
+}
